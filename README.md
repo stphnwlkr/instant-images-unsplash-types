@@ -16,3 +16,13 @@ Illustration results support orientation and color filters, pagination, and Medi
 ## Updates
 
 Starting with 0.1.1, stable GitHub releases with a versioned plugin ZIP appear in WordPress’s normal plugin updates. Sites using 0.1.0 need a one-time ZIP upload through **Plugins → Add Plugin → Upload Plugin** to install the updater.
+
+## Screenshots
+
+**Search and filter Unsplash illustrations inside Instant Images**
+
+![Instant Images showing botanical illustration results, orientation and color filters, and creator attribution](screenshots/illustration-search.png)
+
+**Edit attachment details before importing**
+
+![Instant Images showing the filename, title, and alt text fields and Upload button on an illustration](screenshots/edit-image-details.png)
