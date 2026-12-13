@@ -1,0 +1,114 @@
+.iist-settings {
+    max-inline-size: 720px;
+    padding-block-start: 12px;
+}
+.iist-settings h1 {
+    color: #1d2327;
+    font-size: clamp(23px, 4vw, 30px);
+    font-weight: 650;
+    line-height: 1.2;
+}
+.iist-settings-card {
+    --iist-border: #dcdcde;
+    --iist-muted: #50575e;
+    margin-block-start: 22px;
+    overflow: hidden;
+    border: 1px solid var(--iist-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(29 35 39 / 6%);
+}
+.iist-settings-card-header,
+.iist-settings-card-body,
+.iist-settings-card-footer {
+    padding: 20px clamp(16px, 4vw, 26px);
+}
+.iist-settings-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-block-end: 1px solid var(--iist-border);
+}
+.iist-settings-card-header h2 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.iist-settings-card-header p,
+.iist-settings-card-body p {
+    margin: 0;
+    color: var(--iist-muted);
+    line-height: 1.5;
+}
+.iist-key-status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f0f0f1;
+    color: #3c434a;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.iist-key-status::before {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+.iist-key-status-saved {
+    background: #e8f5ec;
+    color: #205c35;
+}
+.iist-settings-card-body > label {
+    display: block;
+    margin-block-end: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.iist-settings-card-body input[type="password"] {
+    box-sizing: border-box;
+    inline-size: min(100%, 440px);
+    min-block-size: 40px;
+    margin: 0 0 8px;
+    padding-inline: 12px;
+    border-color: #8c8f94;
+    border-radius: 6px;
+}
+.iist-settings-resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-block-start: 18px;
+}
+.iist-settings-resources a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    text-underline-offset: 2px;
+}
+.iist-settings-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    border-block-start: 1px solid var(--iist-border);
+    background: #f8f9fa;
+}
+.iist-remove-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.iist-remove-key input[type="checkbox"] { margin: 0; }
+.iist-settings-card-footer .button-primary {
+    min-block-size: 36px;
+    margin-inline-start: auto;
+    padding-inline: 14px;
+    border-radius: 6px;
+}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Search Types for Instant Images
  * Description: Adds Unsplash illustration, creator, and collection search to Instant Images.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Update URI: https://github.com/stphnwlkr/instant-images-unsplash-types
  * Requires PHP: 8.0
  * Requires Plugins: instant-images
@@ -43,36 +43,44 @@ function settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
+
+	$has_key = '' !== access_key();
 	?>
-	<div class="wrap">
+	<div class="wrap iist-settings">
 		<h1>Search Types for Instant Images</h1>
-		<form action="options.php" method="post">
+		<?php settings_errors(); ?>
+		<form action="options.php" method="post" class="iist-settings-card" aria-labelledby="iist-settings-heading">
 			<?php settings_fields( SETTINGS_PAGE ); ?>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="iist-unsplash-access-key">Unsplash access key</label></th>
-					<td>
-						<input type="password" id="iist-unsplash-access-key" name="<?php echo esc_attr( KEY_OPTION ); ?>[access_key]" class="regular-text" autocomplete="new-password" spellcheck="false" aria-describedby="iist-unsplash-key-help">
-						<p class="description" id="iist-unsplash-key-help">
-							<?php if ( '' !== access_key() ) : ?>
-								A key is saved. Leave this field blank to keep it.
-							<?php else : ?>
-								Enter an Unsplash developer access key.
-							<?php endif; ?>
-							This key is used for Illustrations, Users, and Collections. Photos uses the credentials configured in Instant Images.
-						</p>
-						<p>
-							<a href="https://unsplash.com/documentation" target="_blank" rel="noopener noreferrer">Unsplash API documentation</a>
-							<span aria-hidden="true"> · </span>
-							<a href="https://unsplash.com/oauth/applications" target="_blank" rel="noopener noreferrer">Your Unsplash applications</a>
-						</p>
-						<?php if ( '' !== access_key() ) : ?>
-							<p><label><input type="checkbox" name="<?php echo esc_attr( KEY_OPTION ); ?>[remove_key]" value="1"> Remove the saved key</label></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			</table>
-			<?php submit_button(); ?>
+			<div class="iist-settings-card-header">
+				<div>
+					<h2 id="iist-settings-heading">Unsplash connection</h2>
+					<p>Enable Illustrations, Users, and Collections in Instant Images.</p>
+				</div>
+				<span class="iist-key-status<?php echo $has_key ? ' iist-key-status-saved' : ''; ?>">
+					<?php echo $has_key ? 'Key saved' : 'No key saved'; ?>
+				</span>
+			</div>
+			<div class="iist-settings-card-body">
+				<label for="iist-unsplash-access-key">Unsplash access key</label>
+				<input type="password" id="iist-unsplash-access-key" name="<?php echo esc_attr( KEY_OPTION ); ?>[access_key]" autocomplete="new-password" spellcheck="false" aria-describedby="iist-unsplash-key-help">
+				<p id="iist-unsplash-key-help">
+					<?php if ( $has_key ) : ?>
+						Enter a new key to replace the saved one, or leave this field blank to keep it.
+					<?php else : ?>
+						Copy the access key from your Unsplash application.
+					<?php endif; ?>
+				</p>
+				<div class="iist-settings-resources" aria-label="Unsplash developer resources" role="group">
+					<a href="https://unsplash.com/oauth/applications" target="_blank" rel="noopener noreferrer">Your Unsplash applications <span aria-hidden="true">↗</span></a>
+					<a href="https://unsplash.com/documentation" target="_blank" rel="noopener noreferrer">API documentation <span aria-hidden="true">↗</span></a>
+				</div>
+			</div>
+			<div class="iist-settings-card-footer">
+				<?php if ( $has_key ) : ?>
+					<label class="iist-remove-key"><input type="checkbox" name="<?php echo esc_attr( KEY_OPTION ); ?>[remove_key]" value="1"> Remove saved key</label>
+				<?php endif; ?>
+				<?php submit_button( 'Save settings', 'primary', 'submit', false ); ?>
+			</div>
 		</form>
 	</div>
 	<?php
@@ -241,12 +249,16 @@ add_action(
 
 add_action(
 	'admin_enqueue_scripts',
-	static function () {
+	static function ( $hook ) {
+		if ( 'settings_page_' . SETTINGS_PAGE === $hook ) {
+			wp_enqueue_style( 'instant-images-search-types-settings', plugins_url( 'settings.css', __FILE__ ), [], '0.1.3' );
+			return;
+		}
 		if ( ! can_use() ) {
 			return;
 		}
-		wp_enqueue_script( 'instant-images-search-types', plugins_url( 'search-types.js', __FILE__ ), [], '0.1.2', true );
-		wp_enqueue_style( 'instant-images-search-types', plugins_url( 'search-types.css', __FILE__ ), [], '0.1.2' );
+		wp_enqueue_script( 'instant-images-search-types', plugins_url( 'search-types.js', __FILE__ ), [], '0.1.3', true );
+		wp_enqueue_style( 'instant-images-search-types', plugins_url( 'search-types.css', __FILE__ ), [], '0.1.3' );
 		wp_add_inline_script(
 			'instant-images-search-types',
 			'window.instantImagesSearchTypes = ' . wp_json_encode(
