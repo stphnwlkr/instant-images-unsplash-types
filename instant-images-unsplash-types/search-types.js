@@ -10,6 +10,8 @@
         magenta: 'Magenta', teal: 'Teal', blue: 'Blue',
     };
     const states = new WeakMap();
+    const cacheLifetime = 5 * 60 * 1000;
+    const cacheLimit = 24;
 
     function make(tag, text = '', className = '') {
         const node = document.createElement(tag);
@@ -314,9 +316,7 @@
         }
         button.addEventListener('click', () => {
             if (group) {
-                state.group = state.mode === 'users' ? item.username : String(item.id);
-                state.groupTitle = label;
-                loadResults(state, 1);
+                openGallery(state, state.mode === 'users' ? item.username : String(item.id), label, button);
             } else {
                 importAsset(button, item);
             }
@@ -358,6 +358,67 @@
         return card;
     }
 
+    function openGallery(state, group, title, opener) {
+        state.returnList = {
+            cards: [...state.grid.children],
+            seen: state.seen,
+            page: state.page,
+            count: state.count.textContent,
+            moreHidden: state.more.hidden,
+            opener,
+        };
+        state.group = group;
+        state.groupTitle = title;
+        loadResults(state, 1);
+    }
+
+    function backToResults(state) {
+        const results = state.returnList;
+        state.group = '';
+        state.returnList = null;
+        if (!results) {
+            loadResults(state, 1);
+            return;
+        }
+
+        state.pending?.abort();
+        state.cardObserver.disconnect();
+        state.grid.replaceChildren(...results.cards);
+        results.cards.forEach(card => state.cardObserver.observe(card));
+        state.seen = results.seen;
+        state.page = results.page;
+        state.count.textContent = results.count;
+        state.heading.textContent = state.query;
+        state.status.textContent = '';
+        state.pageStatus.textContent = '';
+        state.back.hidden = true;
+        state.more.disabled = false;
+        state.more.hidden = results.moreHidden;
+        state.more.textContent = 'Load More Images';
+        results.opener.focus();
+    }
+
+    async function searchPage(cache, url, signal) {
+        const key = url.href;
+        const cached = cache.get(key);
+        if (cached && cached.expires > Date.now()) {
+            return cached.data;
+        }
+
+        cache.delete(key);
+        const data = await request(url, { signal });
+        if (!Array.isArray(data.results)) {
+            throw new Error('Unsplash returned an invalid search response.');
+        }
+        if (!signal.aborted) {
+            cache.set(key, { data, expires: Date.now() + cacheLifetime });
+            if (cache.size > cacheLimit) {
+                cache.delete(cache.keys().next().value);
+            }
+        }
+        return data;
+    }
+
     async function loadResults(state, page) {
         state.pending?.abort();
         const pending = new AbortController();
@@ -391,7 +452,7 @@
         }
 
         try {
-            const data = await request(url, { signal: pending.signal });
+            const data = await searchPage(state.cache, url, pending.signal);
             if (pending.signal.aborted) {
                 return;
             }
@@ -527,6 +588,7 @@
         state.pending?.abort();
         state.cardObserver.disconnect();
         state.mode = 'photos';
+        state.returnList = null;
         state.type.select('photos');
         setFilterMenu(state.type.element, false);
         state.imageFilters.forEach(filter => { filter.element.hidden = true; });
@@ -537,7 +599,7 @@
 
     function attach(header, app, filters) {
         const listing = header.parentElement;
-        const state = { header, listing, mode: 'photos', group: '' };
+        const state = { header, listing, mode: 'photos', group: '', cache: new Map() };
         state.illustrationFilters = { orientation: 'all', color: 'all' };
         const type = buildFilter('Type', modes, 'iist-type', choose);
         const imageFilters = [
@@ -609,6 +671,7 @@
             state.mode = mode;
             imageFilters.forEach(filter => { filter.element.hidden = mode !== 'illustrations'; });
             state.group = '';
+            state.returnList = null;
             state.query = input?.value.trim() || term();
             listing.dataset.iistCustom = '';
             panel.hidden = false;
@@ -616,10 +679,7 @@
             loadResults(state, 1);
         }
 
-        back.addEventListener('click', () => {
-            state.group = '';
-            loadResults(state, 1);
-        });
+        back.addEventListener('click', () => backToResults(state));
         more.addEventListener('click', () => loadResults(state, state.page + 1));
     }
 
@@ -687,6 +747,7 @@
         event.stopPropagation();
         state.query = input.value.trim();
         state.group = '';
+        state.returnList = null;
         loadResults(state, 1);
     }, true);
 

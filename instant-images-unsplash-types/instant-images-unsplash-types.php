@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Search Types for Instant Images
  * Description: Adds Unsplash illustration, creator, and collection search to Instant Images.
- * Version: 0.1.3
+ * Version: 0.1.4
  * Update URI: https://github.com/stphnwlkr/instant-images-unsplash-types
  * Requires PHP: 8.0
  * Requires Plugins: instant-images
@@ -251,14 +251,14 @@ add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {
 		if ( 'settings_page_' . SETTINGS_PAGE === $hook ) {
-			wp_enqueue_style( 'instant-images-search-types-settings', plugins_url( 'settings.css', __FILE__ ), [], '0.1.3' );
+			wp_enqueue_style( 'instant-images-search-types-settings', plugins_url( 'settings.css', __FILE__ ), [], '0.1.4' );
 			return;
 		}
 		if ( ! can_use() ) {
 			return;
 		}
-		wp_enqueue_script( 'instant-images-search-types', plugins_url( 'search-types.js', __FILE__ ), [], '0.1.3', true );
-		wp_enqueue_style( 'instant-images-search-types', plugins_url( 'search-types.css', __FILE__ ), [], '0.1.3' );
+		wp_enqueue_script( 'instant-images-search-types', plugins_url( 'search-types.js', __FILE__ ), [], '0.1.4', true );
+		wp_enqueue_style( 'instant-images-search-types', plugins_url( 'search-types.css', __FILE__ ), [], '0.1.4' );
 		wp_add_inline_script(
 			'instant-images-search-types',
 			'window.instantImagesSearchTypes = ' . wp_json_encode(
