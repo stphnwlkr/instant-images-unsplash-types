@@ -12,3 +12,7 @@ A WordPress companion plugin that adds Illustrations, Users, and Collections to 
 Native Photos continues to use Instant Images’ authentication. The companion uses its own key on the server for the three added search types, which share that key’s Unsplash API quota.
 
 Illustration results support orientation and color filters, pagination, and Media Library imports. Users and Collections open galleries in the picker. **Search Unsplash+** carries the current photo or illustration query to Unsplash.
+
+## Updates
+
+Starting with 0.1.1, stable GitHub releases with a versioned plugin ZIP appear in WordPress’s normal plugin updates. Sites using 0.1.0 need a one-time ZIP upload through **Plugins → Add Plugin → Upload Plugin** to install the updater.
