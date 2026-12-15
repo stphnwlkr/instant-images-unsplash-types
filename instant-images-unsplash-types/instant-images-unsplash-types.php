@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Search Types for Instant Images
  * Description: Adds Unsplash illustration, creator, and collection search to Instant Images.
- * Version: 0.1.4
+ * Version: 0.1.5
  * Update URI: https://github.com/stphnwlkr/instant-images-unsplash-types
  * Requires PHP: 8.0
  * Requires Plugins: instant-images
@@ -44,11 +44,11 @@ function settings_page() {
 		return;
 	}
 
-	$has_key = '' !== access_key();
+	$key     = access_key();
+	$has_key = '' !== $key;
 	?>
 	<div class="wrap iist-settings">
 		<h1>Search Types for Instant Images</h1>
-		<?php settings_errors(); ?>
 		<form action="options.php" method="post" class="iist-settings-card" aria-labelledby="iist-settings-heading">
 			<?php settings_fields( SETTINGS_PAGE ); ?>
 			<div class="iist-settings-card-header">
@@ -62,10 +62,13 @@ function settings_page() {
 			</div>
 			<div class="iist-settings-card-body">
 				<label for="iist-unsplash-access-key">Unsplash access key</label>
-				<input type="password" id="iist-unsplash-access-key" name="<?php echo esc_attr( KEY_OPTION ); ?>[access_key]" autocomplete="new-password" spellcheck="false" aria-describedby="iist-unsplash-key-help">
+				<div class="iist-key-field">
+					<input type="password" id="iist-unsplash-access-key" name="<?php echo esc_attr( KEY_OPTION ); ?>[access_key]" value="<?php echo esc_attr( $key ); ?>" autocomplete="new-password" spellcheck="false" aria-describedby="iist-unsplash-key-help">
+					<button type="button" class="button" id="iist-show-key" aria-controls="iist-unsplash-access-key" hidden>Show key</button>
+				</div>
 				<p id="iist-unsplash-key-help">
 					<?php if ( $has_key ) : ?>
-						Enter a new key to replace the saved one, or leave this field blank to keep it.
+						Edit the field to replace the saved key. Use Remove saved key to clear it.
 					<?php else : ?>
 						Copy the access key from your Unsplash application.
 					<?php endif; ?>
@@ -251,14 +254,15 @@ add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {
 		if ( 'settings_page_' . SETTINGS_PAGE === $hook ) {
-			wp_enqueue_style( 'instant-images-search-types-settings', plugins_url( 'settings.css', __FILE__ ), [], '0.1.4' );
+			wp_enqueue_script( 'instant-images-search-types-settings', plugins_url( 'settings.js', __FILE__ ), [], '0.1.5', true );
+			wp_enqueue_style( 'instant-images-search-types-settings', plugins_url( 'settings.css', __FILE__ ), [], '0.1.5' );
 			return;
 		}
 		if ( ! can_use() ) {
 			return;
 		}
-		wp_enqueue_script( 'instant-images-search-types', plugins_url( 'search-types.js', __FILE__ ), [], '0.1.4', true );
-		wp_enqueue_style( 'instant-images-search-types', plugins_url( 'search-types.css', __FILE__ ), [], '0.1.4' );
+		wp_enqueue_script( 'instant-images-search-types', plugins_url( 'search-types.js', __FILE__ ), [], '0.1.5', true );
+		wp_enqueue_style( 'instant-images-search-types', plugins_url( 'search-types.css', __FILE__ ), [], '0.1.5' );
 		wp_add_inline_script(
 			'instant-images-search-types',
 			'window.instantImagesSearchTypes = ' . wp_json_encode(

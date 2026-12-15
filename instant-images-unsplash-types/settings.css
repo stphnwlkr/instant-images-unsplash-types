@@ -71,15 +71,28 @@
     font-size: 14px;
     font-weight: 600;
 }
-.iist-settings-card-body input[type="password"] {
+.iist-key-field {
+    display: flex;
+    gap: 8px;
+    inline-size: min(100%, 510px);
+    margin-block-end: 8px;
+}
+.iist-key-field input {
     box-sizing: border-box;
-    inline-size: min(100%, 440px);
+    flex: 1 1 auto;
+    min-inline-size: 0;
     min-block-size: 40px;
-    margin: 0 0 8px;
+    margin: 0;
     padding-inline: 12px;
     border-color: #8c8f94;
     border-radius: 6px;
 }
+.iist-key-field .button {
+    flex: none;
+    min-inline-size: 84px;
+    border-radius: 6px;
+}
+.iist-key-field .button[hidden] { display: none; }
 .iist-settings-resources {
     display: flex;
     flex-wrap: wrap;
